@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AQI Lookup</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    #result { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Air Quality Index (AQI) Lookup</h1>
+  <input type="text" id="cityInput" placeholder="Enter city name" />
+  <button id="btn">Get AQI</button>
+
+  <div id="result"></div>
+
+  <script>
+    document.getElementById("btn").addEventListener("click", function(){
+      const city = document.getElementById("cityInput").value;
+      if (!city) {
+        alert("Please enter a city name");
+        return;
+      }
+      fetch(`/get_aqi?city=${encodeURIComponent(city)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            document.getElementById("result").innerText = data.error;
+          } else {
+            document.getElementById("result").innerHTML = 
+              `<strong>City:</strong> ${data.city} <br>
+               <strong>Date:</strong> ${data.date} <br>
+               <strong>AQI:</strong> ${data.aqi} <br>
+               <strong>PM2.5:</strong> ${data.details.pm2_5} <br>
+               <strong>PM10:</strong> ${data.details.pm10} <br>
+               <strong>NO2:</strong> ${data.details.no2}`;
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          document.getElementById("result").innerText = "Error retrieving data";
+        });
+    });
+  </script>
+</body>
+</html>
